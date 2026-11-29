@@ -1,0 +1,115 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = 'Офлайн-трекер круток, гарантов 50/50, расписание баннеров, копилка гемов и промокоды для Genshin Impact, HSR, ZZZ и HI3 на Android.',
+  ogImage = '/og-image.png',
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://gachapoint.github.io');
+const cleanPath =
+  Astro.url.pathname
+    .replace(/\/index\.html$/, '')
+    .replace(/\.html$/, '')
+    .replace(/\/$/, '') || '/';
+const canonicalUrl = new URL(cleanPath, siteUrl).toString();
+const absoluteOgImage = new URL(ogImage, siteUrl).toString();
+
+const jsonLdList = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+---
+
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121418" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="GachaPoint" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={absoluteOgImage} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    <!-- Google Fonts: Onest + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {
+      jsonLdList.map((schema) => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
+  </head>
+  <body class="flex min-h-screen flex-col bg-[#181818] text-white antialiased">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      const els = document.querySelectorAll('.reveal');
+      if (els.length > 0) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const target = entry.target as HTMLElement;
+                const rawDelay = Number(target.dataset.delay || '0');
+                const delay = Math.min(rawDelay, 150);
+                if (delay > 0) target.style.transitionDelay = `${delay}ms`;
+                target.classList.add('is-visible');
+                io.unobserve(target);
+              });
+            },
+            { threshold: 0.05 }
+          );
+          els.forEach((el) => io.observe(el));
+        }
+      }
+    </script>
+  </body>
+</html>

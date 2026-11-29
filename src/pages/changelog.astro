@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getReleases } from '../lib/github';
+import { marked } from 'marked';
+
+const { releases, isFallback } = await getReleases();
+
+const renderedReleases = await Promise.all(
+  releases.map(async (rel) => ({
+    ...rel,
+    htmlBody: await marked.parse(rel.body),
+  }))
+);
+---
+
+<BaseLayout
+  title="Обновления — GachaPoint"
+  description="История релизов GachaPoint на русском языке, список изменений и прямые ссылки на скачивание APK."
+>
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="mb-12 space-y-3">
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Обновления GachaPoint
+        </h1>
+        <p class="max-w-2xl text-base text-[#9E9E9E]">
+          Полная история изменений из CHANGELOG.ru.md и ссылки на скачивание APK
+          с GitHub Releases.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        {
+          renderedReleases.map((rel, idx) => (
+            <article class="reveal m3-card p-6 sm:p-8" data-delay={String(Math.min(idx * 50, 150))}>
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 pb-5 sm:items-center">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[#9E9E9E]">
+                    <span class="rounded-full bg-[#152436] px-3 py-0.5 font-medium text-[#D8EEFF] ring-1 ring-[#537497]/40">
+                      {rel.version}
+                    </span>
+                    {rel.formattedDate && (
+                      <time datetime={rel.publishedAt}>
+                        {rel.formattedDate}
+                      </time>
+                    )}
+                  </div>
+                  <h2 class="text-xl font-semibold tracking-tight text-white">{rel.name}</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={rel.apkUrl}
+                    class="inline-flex items-center gap-2 rounded-full bg-[#537497] px-4 py-2 text-sm font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[#6487AC] active:scale-[0.98]"
+                  >
+                    <span>
+                      {rel.apkSizeFormatted
+                        ? `Скачать APK · ${rel.apkSizeFormatted}`
+                        : 'Скачать APK'}
+                    </span>
+                  </a>
+                  <a
+                    href={rel.htmlUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-[#BCBCBC] transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[#282828] hover:text-white active:scale-[0.98]"
+                  >
+                    GitHub
+                  </a>
+                </div>
+              </div>
+
+              <div
+                class="changelog-prose pt-5"
+                set:html={rel.htmlBody}
+              />
+            </article>
+          ))
+        }
+      </div>
+
+      {
+        isFallback && (
+          <p class="mt-8 text-center text-xs text-[#757575]">
+            Все релизные файлы доступны на{' '}
+            <a
+              href="https://github.com/GachaPoint/GachaPoint/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline hover:text-[#BCBCBC]"
+            >
+              GitHub Releases
+            </a>.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

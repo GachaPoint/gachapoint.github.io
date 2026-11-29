@@ -1,0 +1,662 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLatestRelease } from '../lib/github';
+import homeScreenshot from '../assets/screenshots/home.png';
+import pullHistoryScreenshot from '../assets/screenshots/pull_history.png';
+import bannerScheduleScreenshot from '../assets/screenshots/banner_schedule.png';
+import promocodesScreenshot from '../assets/screenshots/promocodes.png';
+import savingsAndGoalsScreenshot from '../assets/screenshots/savings_and_goals.png';
+import overallStatisticsScreenshot from '../assets/screenshots/overall_statistics.png';
+
+const { release } = await getLatestRelease();
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'GachaPoint',
+  url: 'https://gachapoint.github.io',
+};
+
+const softwareJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'GachaPoint',
+  operatingSystem: 'Android 8.0+',
+  applicationCategory: 'UtilitiesApplication',
+  softwareVersion: release.version.replace(/^v/, ''),
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  isAccessibleForFree: true,
+  url: 'https://gachapoint.github.io',
+  downloadUrl: release.apkUrl,
+  author: {
+    '@type': 'Person',
+    name: 'Anton Menshov',
+    url: 'https://github.com/MenshovAnton',
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'RUB',
+  },
+  sameAs: [
+    'https://github.com/GachaPoint/GachaPoint',
+    'https://www.rustore.ru/catalog/app/ru.menshovanton.gachapoint',
+    'https://t.me/GachaPoint_official',
+  ],
+};
+---
+
+<BaseLayout
+  title="GachaPoint — офлайн-компаньон для Genshin Impact, HSR, ZZZ и HI3"
+  description="Офлайн-трекер круток, гарантов 50/50, расписание баннеров, копилка гемов и промокоды для Genshin Impact, HSR, ZZZ и HI3 на Android."
+  jsonLd={[websiteJsonLd, softwareJsonLd]}
+>
+  <!-- Split Hero -->
+  <section class="relative overflow-x-clip pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+        <!-- Left: Copy & Actions -->
+        <div class="flex flex-col items-center text-center space-y-6 lg:col-span-7 lg:items-start lg:text-left">
+          <!-- 3 Compact M3 Meta Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+            <a
+              id="hero-version-chip"
+              href="/changelog"
+              class="rounded-full bg-m3-primary-tint px-3 py-1 font-mono text-xs font-medium text-m3-on-primary-container ring-1 ring-m3-primary/40 transition-colors duration-200 hover:bg-m3-selected-bg"
+            >
+              {release.version}
+            </a>
+            <span class="rounded-full bg-white/5 px-3 py-1 font-mono text-xs text-m3-on-surface-muted ring-1 ring-white/8">
+              Android 8+
+            </span>
+            <a
+              href="https://github.com/GachaPoint/GachaPoint/blob/master/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full bg-white/5 px-3 py-1 font-mono text-xs text-m3-on-surface-muted ring-1 ring-white/8 transition-colors duration-200 hover:bg-white/8 hover:text-white"
+            >
+              Apache-2.0
+            </a>
+          </div>
+
+          <h1
+            class="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
+          >
+            Офлайн-компаньон для гача-игр
+          </h1>
+
+          <p class="mx-auto max-w-xl text-base leading-relaxed text-m3-on-surface-muted sm:text-lg lg:mx-0">
+            Счётчик круток, календарь подписок и актуальные промокоды для
+            Genshin Impact, HSR, ZZZ и HI3. Работает офлайн — без рекламы,
+            скриптов и входа в аккаунт.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1 lg:justify-start">
+            <a
+              href="#download"
+              class="inline-flex items-center gap-2.5 rounded-full bg-m3-primary px-7 py-3.5 text-base font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-m3-primary-hover active:scale-[0.98]"
+            >
+              <svg
+                class="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"
+                />
+              </svg>
+              <span>Скачать</span>
+            </a>
+
+            <a
+              href="/kb"
+              class="inline-flex items-center rounded-full border border-white/15 px-7 py-3.5 text-base font-medium text-white transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-m3-surface-container active:scale-[0.98]"
+            >
+              База знаний
+            </a>
+          </div>
+
+          <p class="pt-1 text-xs text-m3-on-surface-variant">
+            Genshin Impact · Honkai: Star Rail · Zenless Zone Zero · Honkai Impact 3rd
+          </p>
+        </div>
+
+        <!-- Right: Floating App Screenshot with subtle radial glow -->
+        <div class="relative flex justify-center lg:col-span-5 lg:justify-end">
+          <div
+            class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-105 w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-m3-primary/30 blur-[90px]"
+            aria-hidden="true"
+          ></div>
+
+          <div class="mx-auto w-full max-w-70 sm:max-w-[320px] lg:mx-0 lg:max-w-72.5">
+            <div class="overflow-hidden rounded-[28px] bg-m3-surface-low ring-1 ring-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]">
+              <Image
+                src={homeScreenshot}
+                alt="Главный экран приложения GachaPoint с трекером круток и накоплений"
+                width={680}
+                format="webp"
+                quality={85}
+                loading="eager"
+                fetchpriority="high"
+                class="block h-auto w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MaterialCardView Bento Grid (#features) -->
+  <section id="features" class="cv-auto scroll-mt-24 py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="reveal mb-10 max-w-2xl space-y-2.5">
+        <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Всё нужное под рукой
+        </h2>
+        <p class="text-base leading-relaxed text-m3-on-surface-variant">
+          Никаких таблиц и скриптов в браузере — быстрые локальные инструменты для всех четырёх игр.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <!-- 1. Pulls & 50/50 (md:col-span-2 horizontal, lg:col-span-7 horizontal) -->
+        <article
+          class="reveal group grid grid-cols-1 overflow-hidden rounded-3xl border border-white/8 bg-m3-surface-low transition-[transform,opacity,border-color] hover:border-white/18 md:col-span-2 md:grid-cols-2 lg:col-span-7"
+          data-delay="0"
+        >
+          <div class="flex flex-col justify-start space-y-3 p-6 sm:p-7">
+            <h3 class="text-xl font-semibold tracking-tight text-white">
+              Журнал круток и гаранты 50/50
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-muted">
+              Отдельные счётчики для ивентовых, оружейных, стандартных и банбу-баннеров. Показывает прогресс до 4★ и 5★, привязывает крутки к патчу и автоматически ставит 100% гарант после проигрыша.
+            </p>
+            <a
+              href="/kb/wishes-and-pity"
+              class="inline-flex items-center gap-1 pt-1 text-sm font-medium text-[#8AB0D8] transition-colors hover:text-m3-on-primary-container"
+            >
+              <span>Как считаются гаранты</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col justify-end px-6 pt-1 sm:px-7 md:pt-7 md:pl-0">
+            <div
+              class="mx-auto mt-auto h-60 w-full max-w-90 overflow-hidden rounded-t-2xl border-x border-t border-white/8 bg-m3-surface-lowest shadow-2xl sm:h-70 lg:h-77.5"
+            >
+              <Image
+                src={pullHistoryScreenshot}
+                alt="Журнал круток и расчёт гаранта 50/50 в GachaPoint"
+                width={720}
+                format="webp"
+                quality={82}
+                class="block h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-y-1"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Banner Schedule (md:col-span-1, lg:col-span-5, vertical) -->
+        <article
+          class="reveal group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/8 bg-m3-surface-low px-6 pt-6 transition-[transform,opacity,border-color] hover:border-white/18 sm:px-7 sm:pt-7 md:col-span-1 lg:col-span-5"
+          data-delay="50"
+        >
+          <div class="space-y-2.5 pb-5">
+            <h3 class="text-xl font-semibold tracking-tight text-white">
+              Хроника и баннеры
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-muted">
+              Актуальное расписание патчей, таймер до смены фазы и история реранов с персонажами.
+            </p>
+          </div>
+
+          <div
+            class="mx-auto mt-auto h-60 w-full max-w-90 overflow-hidden rounded-t-2xl border-x border-t border-white/8 bg-m3-surface-lowest shadow-2xl sm:h-70 lg:h-75"
+          >
+            <Image
+              src={bannerScheduleScreenshot}
+              alt="Расписание баннеров и хроника реранов в GachaPoint"
+              width={720}
+              format="webp"
+              quality={82}
+              class="block h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-y-1"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </article>
+
+        <!-- 3. Promo Codes Aggregator (md:col-span-1, lg:col-span-6, vertical) -->
+        <article
+          class="reveal group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/8 bg-m3-surface-low px-6 pt-6 transition-[transform,opacity,border-color] hover:border-white/18 sm:px-7 sm:pt-7 md:col-span-1 lg:col-span-6"
+          data-delay="100"
+        >
+          <div class="space-y-2.5 pb-5">
+            <h3 class="text-xl font-semibold tracking-tight text-white">
+              Агрегатор промокодов
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-muted">
+              Свежие и стримовые коды подтягиваются из открытой базы GachaPoint-Data. Копируются в одно касание или сразу открывают страницу активации.
+            </p>
+            <a
+              href="https://github.com/GachaPoint/GachaPoint-Data"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 pt-0.5 text-sm font-medium text-[#8AB0D8] transition-colors hover:text-m3-on-primary-container"
+            >
+              <span>База GachaPoint-Data</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div
+            class="mx-auto mt-auto h-60 w-full max-w-90 overflow-hidden rounded-t-2xl border-x border-t border-white/8 bg-m3-surface-lowest shadow-2xl sm:h-70 lg:h-75"
+          >
+            <Image
+              src={promocodesScreenshot}
+              alt="Агрегатор актуальных промокодов GachaPoint-Data"
+              width={720}
+              format="webp"
+              quality={82}
+              class="block h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-y-1"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </article>
+
+        <!-- 4. Savings & Goals (md:col-span-2 horizontal, lg:col-span-6 vertical) -->
+        <article
+          class="reveal group grid grid-cols-1 overflow-hidden rounded-3xl border border-white/8 bg-m3-surface-low transition-[transform,opacity,border-color] hover:border-white/18 md:col-span-2 md:grid-cols-2 lg:col-span-6 lg:flex lg:flex-col lg:justify-between"
+          data-delay="150"
+        >
+          <div class="space-y-2.5 p-6 pb-5 sm:p-7 lg:pb-5">
+            <h3 class="text-xl font-semibold tracking-tight text-white">
+              Накопления и цели
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-muted">
+              Задайте цель в крутках на нужного персонажа, отмечайте прибавку кнопками +1 / +10 и переводите гемы в крутки встроенным калькулятором.
+            </p>
+          </div>
+
+          <div class="flex flex-col justify-end px-6 pt-1 sm:px-7 md:pt-7 md:pl-0 lg:pt-0 lg:pl-7">
+            <div
+              class="mx-auto mt-auto h-60 w-full max-w-90 overflow-hidden rounded-t-2xl border-x border-t border-white/8 bg-m3-surface-lowest shadow-2xl sm:h-70 lg:h-75"
+            >
+              <Image
+                src={savingsAndGoalsScreenshot}
+                alt="Калькулятор и копилка гемов в GachaPoint"
+                width={720}
+                format="webp"
+                quality={82}
+                class="block h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-y-1"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Detailed Statistics (md:col-span-2 horizontal, lg:col-span-12 horizontal) -->
+        <article
+          class="reveal group grid grid-cols-1 overflow-hidden rounded-3xl border border-white/8 bg-m3-surface-low transition-[transform,opacity,border-color] hover:border-white/18 md:col-span-2 md:grid-cols-2 lg:col-span-12 lg:grid-cols-12"
+          data-delay="150"
+        >
+          <div class="flex flex-col justify-start space-y-3 p-6 sm:p-7 lg:col-span-5">
+            <h3 class="text-xl font-semibold tracking-tight text-white">
+              Подробная статистика
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-muted">
+              Общее число круток и потраченной валюты, процент выпадения 5★ и 4★, винрейт 50/50 и средний гарант. Итогами везения можно поделиться в виде аккуратной карточки.
+            </p>
+          </div>
+
+          <div class="flex flex-col justify-end px-6 pt-1 sm:px-7 md:pt-7 md:pl-0 lg:col-span-7">
+            <div
+              class="mx-auto mt-auto h-60 w-full max-w-90 overflow-hidden rounded-t-2xl border-x border-t border-white/8 bg-m3-surface-lowest shadow-2xl sm:h-70 lg:h-82.5"
+            >
+              <Image
+                src={overallStatisticsScreenshot}
+                alt="Общая статистика круток и винрейта 50/50 в GachaPoint"
+                width={720}
+                format="webp"
+                quality={82}
+                class="block h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-y-1"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 3x2 MCV Feature Grid below Bento -->
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <!-- 1. Subscriptions & Dailies Calendar -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="0"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              Календарь подписок и дейликов
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Отметка Луны, Пропуска снабжения, Интернота и ежедневок в один тап с прогнозом дохода.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. Local Notifications -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="50"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              Локальные уведомления
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Напоминания о ежедневных отметках, скором окончании подписки и новых промокодах.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Search & Visual Selection -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="100"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              Поиск и визуальный выбор
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Подбор персонажей и баннеров из каталога без ручного ввода, быстрый поиск и фильтры по истории.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Material 3 Themes -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="50"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              Темы Material 3
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Поддержка светлой и тёмной тем с аккуратной типографикой и контрастом под системные настройки.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. 100% Offline & No Login -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="100"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              100% офлайн и без входа
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Вся база хранится в Room SQLite на телефоне. Никаких паролей, cookies, скриптов и рекламы.
+            </p>
+          </div>
+        </div>
+
+        <!-- 6. One-File .db Backups -->
+        <div
+          class="reveal flex flex-col justify-between gap-3 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18"
+          data-delay="150"
+        >
+          <div class="space-y-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-m3-primary-tint text-m3-on-primary-container">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold tracking-tight text-white">
+              Бэкапы в один файл <span class="font-mono text-sm text-m3-on-primary-container">.db</span>
+            </h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Экспортируйте всю историю и переносите на новый смартфон за секунду.
+            </p>
+          </div>
+          <a
+            href="/kb/backup-and-migration"
+            class="inline-flex items-center gap-1 self-start text-sm font-medium text-[#8AB0D8] transition-colors hover:text-m3-on-primary-container"
+          >
+            <span>Как сделать бэкап</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Section (#download) -->
+  <section id="download" class="cv-auto scroll-mt-24 py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="reveal mb-8 space-y-2">
+        <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Скачать GachaPoint
+        </h2>
+        <p id="dl-meta-line" class="font-mono text-sm text-m3-on-surface-variant">
+          {release.version} · Android 8+ · {release.apkSizeFormatted}
+        </p>
+      </div>
+
+      <!-- Two-Column Tonal Cards -->
+      <div class="reveal grid grid-cols-1 gap-5 md:grid-cols-2" data-delay="50">
+        <!-- Left: Direct APK -->
+        <a
+          id="dl-apk-card"
+          href={release.apkUrl}
+          class="group flex flex-col justify-between gap-6 rounded-3xl border border-m3-primary/40 bg-m3-primary-tint bg-linear-to-b from-white/3 to-transparent p-6 transition-[transform,opacity,border-color,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:border-m3-primary/70 hover:bg-m3-selected-bg sm:p-7"
+        >
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-semibold tracking-tight text-white">Прямой APK</h3>
+              <span
+                id="dl-apk-badge"
+                class="font-mono text-xs text-m3-on-primary-container"
+              >
+                {release.version} · {release.apkSizeFormatted}
+              </span>
+            </div>
+            <p class="text-sm leading-relaxed text-m3-on-primary-container/80">
+              Свежая сборка напрямую с GitHub Releases — без лишних магазинов и ожиданий модерации.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2 self-start rounded-full bg-m3-primary px-5 py-2.5 text-sm font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:bg-m3-primary-hover active:scale-[0.98]">
+            <span>Скачать APK</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <!-- Right: RuStore -->
+        <a
+          href="https://www.rustore.ru/catalog/app/ru.menshovanton.gachapoint"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex flex-col justify-between gap-6 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:border-white/18 sm:p-7"
+        >
+          <div class="space-y-2">
+            <h3 class="text-xl font-semibold tracking-tight text-white">RuStore</h3>
+            <p class="text-sm leading-relaxed text-m3-on-surface-variant">
+              Если привычнее ставить из стора и получать обновления автоматически.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2 self-start rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:bg-m3-surface-high active:scale-[0.98]">
+            <span>Открыть в RuStore</span>
+            <span aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Trust Links Row -->
+      <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-m3-on-surface-variant">
+        <a
+          href="https://github.com/GachaPoint/GachaPoint"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-white"
+        >
+          Открытый исходный код на GitHub
+        </a>
+        <a
+          id="dl-release-link"
+          href={release.htmlUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-white"
+        >
+          SHA-256 на странице релиза
+        </a>
+        <a
+          href="/kb/security-and-offline"
+          class="transition-colors hover:text-white"
+        >
+          Безопасность и офлайн-работа
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Developer Section -->
+  <section class="cv-auto pb-16 pt-2 sm:pb-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div
+        class="reveal flex flex-col gap-6 rounded-3xl border border-white/8 bg-m3-surface-low p-6 transition-[transform,opacity,border-color] hover:border-white/18 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+        data-delay="50"
+      >
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <img
+            src="/avatar.jpg"
+            alt="Антон Меньшов — разработчик GachaPoint"
+            width="80"
+            height="80"
+            class="h-16 w-16 shrink-0 rounded-2xl object-cover sm:h-20 sm:w-20"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-baseline gap-2">
+              <h2 class="text-lg font-semibold tracking-tight text-white">
+                Антон Меньшов
+              </h2>
+              <span class="font-mono text-xs text-m3-on-surface-variant">@MenshovAnton</span>
+            </div>
+            <p class="max-w-lg text-sm leading-relaxed text-m3-on-surface-muted">
+              Делаю GachaPoint в одиночку — как быстрый офлайн-инструмент без рекламы и входа в аккаунт. За новостями и обновлениями можно следить в Telegram, а при желании — поддержать разработку.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <a
+            href="https://github.com/MenshovAnton"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-m3-on-surface-muted transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-m3-surface-high hover:text-white active:scale-[0.98]"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://t.me/GachaPoint_official"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-m3-on-surface-muted transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-m3-surface-high hover:text-white active:scale-[0.98]"
+          >
+            Telegram
+          </a>
+          <a
+            href="/donate"
+            class="inline-flex items-center rounded-full bg-m3-primary px-4 py-2 text-xs font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-m3-primary-hover active:scale-[0.98]"
+          >
+            Поддержать
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  (async () => {
+    try {
+      const res = await fetch(
+        'https://api.github.com/repos/GachaPoint/GachaPoint/releases/latest',
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      const apk = data.assets?.find((a: { name: string }) =>
+        a.name.toLowerCase().endsWith('.apk')
+      );
+      if (!data.tag_name || !apk?.browser_download_url) return;
+
+      const sizeMb = apk.size
+        ? `${(apk.size / (1024 * 1024)).toFixed(1).replace('.', ',')} МБ`
+        : '—';
+
+      const heroChip = document.getElementById('hero-version-chip');
+      const dlMeta = document.getElementById('dl-meta-line');
+      const dlCard = document.getElementById('dl-apk-card');
+      const dlBadge = document.getElementById('dl-apk-badge');
+      const dlReleaseLink = document.getElementById('dl-release-link');
+
+      if (heroChip) heroChip.textContent = data.tag_name;
+      if (dlMeta) {
+        dlMeta.textContent = `${data.tag_name} · Android 8+ · ${sizeMb}`;
+      }
+      if (dlCard) dlCard.setAttribute('href', apk.browser_download_url);
+      if (dlBadge) {
+        dlBadge.textContent = `${data.tag_name} · ${sizeMb}`;
+      }
+      if (dlReleaseLink && data.html_url) {
+        dlReleaseLink.setAttribute('href', data.html_url);
+      }
+    } catch {
+      // Keep build-time release info
+    }
+  })();
+</script>

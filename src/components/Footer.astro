@@ -1,0 +1,101 @@
+---
+import Logo from './Logo.astro';
+---
+
+<footer class="cv-auto bg-[#0D0D0D]">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-10 md:grid-cols-12">
+      <!-- Brand & Disclaimer -->
+      <div class="md:col-span-6 space-y-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <Logo size={28} />
+          <span class="text-base font-semibold tracking-tight text-white">GachaPoint</span>
+        </a>
+        <p class="max-w-md text-sm leading-relaxed text-[#9E9E9E]">
+          Офлайн-компаньон с открытым исходным кодом для учёта круток, подписок,
+          копилки и промокодов в играх HoYoverse.
+        </p>
+        <p class="max-w-md text-xs leading-relaxed text-[#757575]">
+          GachaPoint — независимый фанатский проект, не связанный с HoYoverse /
+          COGNOSPHERE. Все названия игр, персонажей и торговые марки принадлежат
+          их правообладателям.
+        </p>
+      </div>
+
+      <!-- Product Links -->
+      <div class="md:col-span-3 space-y-3">
+        <p class="text-xs font-medium uppercase tracking-wider text-[#9E9E9E]">
+          Продукт
+        </p>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href="/#features" class="text-[#BCBCBC] transition-colors hover:text-white">
+              Возможности
+            </a>
+          </li>
+          <li>
+            <a href="/changelog" class="text-[#BCBCBC] transition-colors hover:text-white">
+              Обновления
+            </a>
+          </li>
+          <li>
+            <a href="/kb" class="text-[#BCBCBC] transition-colors hover:text-white">
+              База знаний
+            </a>
+          </li>
+          <li>
+            <a href="/#download" class="text-[#BCBCBC] transition-colors hover:text-white">
+              Скачать APK
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Community Links -->
+      <div class="md:col-span-3 space-y-3">
+        <p class="text-xs font-medium uppercase tracking-wider text-[#9E9E9E]">
+          Сообщество
+        </p>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href="https://t.me/GachaPoint_official"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#BCBCBC] transition-colors hover:text-white"
+            >
+              Telegram-канал
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/GachaPoint"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#BCBCBC] transition-colors hover:text-white"
+            >
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href="/donate" class="text-[#BCBCBC] transition-colors hover:text-white">
+              Поддержать проект
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col items-start justify-between gap-3 pt-6 text-xs text-[#757575] sm:flex-row sm:items-center"
+    >
+      <p>© 2024–2026 Anton Menshov · Apache-2.0 License</p>
+      <a
+        href="/kb/security-and-offline"
+        class="transition-colors hover:text-[#BCBCBC]"
+      >
+        Безопасность и приватность
+      </a>
+    </div>
+  </div>
+</footer>

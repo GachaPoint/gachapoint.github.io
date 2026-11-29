@@ -1,0 +1,134 @@
+---
+import Logo from './Logo.astro';
+
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/#features', label: 'Возможности', match: '/' },
+  { href: '/changelog', label: 'Обновления', match: '/changelog' },
+  { href: '/kb', label: 'База знаний', match: '/kb' },
+];
+---
+
+<header class="sticky top-0 z-50 bg-[#181818]/85 backdrop-blur-xl">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <!-- Left: Brand -->
+    <a
+      href="/"
+      class="flex items-center gap-2.5 pr-2 transition-opacity hover:opacity-90"
+    >
+      <Logo size={32} />
+      <span class="text-lg font-semibold tracking-tight text-white">
+        GachaPoint
+      </span>
+    </a>
+
+    <!-- Center: Navigation (Desktop) -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Основная навигация">
+      {
+        navLinks.map((link) => {
+          const isActive =
+            link.match === '/'
+              ? currentPath === '/'
+              : currentPath.startsWith(link.match);
+          return (
+            <a
+              href={link.href}
+              class:list={[
+                'rounded-full px-4 py-1.5 text-sm font-medium transition-[background-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)]',
+                isActive
+                  ? 'bg-[#282828] text-white'
+                  : 'text-[#9E9E9E] hover:bg-[#202020] hover:text-white',
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Right: Actions -->
+    <div class="flex items-center gap-2">
+      <a
+        href="https://t.me/GachaPoint_official"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-xs font-medium text-[#BCBCBC] transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[#202020] hover:text-white active:scale-[0.98] sm:inline-flex"
+      >
+        <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+        </svg>
+        Telegram
+      </a>
+
+      <a
+        href="/#download"
+        class="inline-flex items-center rounded-full bg-[#537497] px-4 py-1.5 text-sm font-medium text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[#6487AC] active:scale-[0.98]"
+      >
+        Скачать
+      </a>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#202020] text-[#9E9E9E] transition-colors hover:text-white md:hidden"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown -->
+  <div id="mobile-menu" class="hidden bg-[#141414] px-4 py-3 md:hidden">
+    <nav class="flex flex-col gap-1" aria-label="Мобильное меню">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="rounded-xl px-4 py-2.5 text-sm font-medium text-[#BCBCBC] transition-colors hover:bg-[#202020] hover:text-white"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href="https://t.me/GachaPoint_official"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-xl px-4 py-2.5 text-sm font-medium text-[#D8EEFF] transition-colors hover:bg-[#202020]"
+      >
+        Telegram-канал
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (btn && menu) {
+    const closeMenu = () => {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    btn.addEventListener('click', () => {
+      const isOpen = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+        closeMenu();
+      }
+    });
+  }
+</script>
