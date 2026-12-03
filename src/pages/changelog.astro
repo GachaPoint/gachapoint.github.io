@@ -9,13 +9,16 @@ const renderedReleases = await Promise.all(
   releases.map(async (rel) => ({
     ...rel,
     htmlBody: await marked.parse(rel.body),
+    technicalHtmlBody: rel.technicalBody
+      ? await marked.parse(rel.technicalBody)
+      : '',
   }))
 );
 ---
 
 <BaseLayout
   title="Обновления — GachaPoint"
-  description="История релизов GachaPoint на русском языке, список изменений и прямые ссылки на скачивание APK."
+  description="Что нового в GachaPoint: история обновлений, ключевые улучшения и прямые ссылки на скачивание APK."
 >
   <section class="py-14 sm:py-20">
     <div class="mx-auto max-w-4xl px-4 sm:px-6">
@@ -24,8 +27,7 @@ const renderedReleases = await Promise.all(
           Обновления GachaPoint
         </h1>
         <p class="max-w-2xl text-base text-[#9E9E9E]">
-          Полная история изменений из CHANGELOG.ru.md и ссылки на скачивание APK
-          с GitHub Releases.
+          История обновлений приложения и прямые ссылки на скачивание актуальных сборок.
         </p>
       </div>
 
@@ -74,6 +76,31 @@ const renderedReleases = await Promise.all(
                 class="changelog-prose pt-5"
                 set:html={rel.htmlBody}
               />
+
+              {
+                rel.technicalHtmlBody && (
+                  <details class="group mt-5 border-t border-white/8 pt-4">
+                    <summary class="flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-[#9E9E9E] transition-colors hover:text-white">
+                      <svg
+                        class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-90"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                      <span>Технические подробности</span>
+                    </summary>
+                    <div
+                      class="changelog-prose pt-3 text-sm opacity-85"
+                      set:html={rel.technicalHtmlBody}
+                    />
+                  </details>
+                )
+              }
             </article>
           ))
         }

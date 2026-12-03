@@ -22,6 +22,7 @@ export interface NormalizedRelease {
   version: string;
   name: string;
   body: string;
+  technicalBody?: string;
   publishedAt: string;
   formattedDate: string;
   htmlUrl: string;
@@ -35,6 +36,7 @@ export interface NormalizedRelease {
 const REPO = 'GachaPoint/GachaPoint';
 const RELEASES_API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const CHANGELOG_RAW_URL = `https://raw.githubusercontent.com/${REPO}/master/CHANGELOG.ru.md`;
+const RELEASE_NOTES_RAW_URL = `https://raw.githubusercontent.com/${REPO}/master/RELEASE_NOTES.ru.md`;
 
 export function buildApkName(tag: string): string {
   return `GachaPoint.${tag.replace(/^v/, '')}.apk`;
@@ -105,9 +107,9 @@ async function fetchGitHubReleases(): Promise<GitHubRelease[]> {
   }
 }
 
-async function fetchChangelogMarkdown(): Promise<string | null> {
+async function fetchMarkdownFromRepo(rawUrl: string, fileName: string): Promise<string | null> {
   try {
-    const res = await fetch(CHANGELOG_RAW_URL, {
+    const res = await fetch(rawUrl, {
       headers: {
         'User-Agent': 'gachapoint-website',
         Accept: 'text/plain; charset=utf-8',
@@ -121,8 +123,8 @@ async function fetchChangelogMarkdown(): Promise<string | null> {
   }
 
   const localCandidates = [
-    path.resolve(process.cwd(), '../GachaPoint/CHANGELOG.ru.md'),
-    path.resolve(process.cwd(), 'GachaPoint/CHANGELOG.ru.md'),
+    path.resolve(process.cwd(), `../GachaPoint/${fileName}`),
+    path.resolve(process.cwd(), `GachaPoint/${fileName}`),
   ];
 
   for (const candidate of localCandidates) {
@@ -199,8 +201,9 @@ export async function getReleases(): Promise<{
   releases: NormalizedRelease[];
   isFallback: boolean;
 }> {
-  const [changelogMd, apiReleases] = await Promise.all([
-    fetchChangelogMarkdown(),
+  const [releaseNotesMd, changelogMd, apiReleases] = await Promise.all([
+    fetchMarkdownFromRepo(RELEASE_NOTES_RAW_URL, 'RELEASE_NOTES.ru.md'),
+    fetchMarkdownFromRepo(CHANGELOG_RAW_URL, 'CHANGELOG.ru.md'),
     fetchGitHubReleases(),
   ]);
 
@@ -209,36 +212,59 @@ export async function getReleases(): Promise<{
     releaseByTag.set(rel.tag_name, rel);
   }
 
-  if (changelogMd) {
-    const parsed = parseChangelogMarkdown(changelogMd);
-    if (parsed.length > 0) {
-      const releases: NormalizedRelease[] = parsed.map((entry) => {
-        const gh = releaseByTag.get(entry.version);
-        const apkAsset =
-          gh?.assets?.find((a) => a.name.toLowerCase().endsWith('.apk')) ??
-          gh?.assets?.[0];
-        const tagUrl = `https://github.com/${REPO}/releases/tag/${entry.version}`;
+  const releaseNotesMap = new Map<string, string>();
+  if (releaseNotesMd) {
+    for (const entry of parseChangelogMarkdown(releaseNotesMd)) {
+      releaseNotesMap.set(entry.version, entry.body);
+    }
+  }
 
-        return {
-          version: entry.version,
-          name: gh?.name || `GachaPoint ${entry.version}`,
-          body: entry.body || 'Описание изменений отсутствует.',
-          publishedAt: gh?.published_at || '',
-          formattedDate: formatRuDate(gh?.published_at || ''),
-          htmlUrl: gh?.html_url || tagUrl,
-          apkUrl: apkAsset?.browser_download_url || buildDirectApkUrl(entry.version),
-          apkName: apkAsset?.name || buildApkName(entry.version),
-          apkSizeBytes: apkAsset?.size || 0,
-          apkSizeFormatted: formatBytes(apkAsset?.size || 0),
-          hasDirectApk: Boolean(apkAsset?.browser_download_url),
-        };
-      });
+  const changelogMap = new Map<string, string>();
+  if (changelogMd) {
+    for (const entry of parseChangelogMarkdown(changelogMd)) {
+      changelogMap.set(entry.version, entry.body);
+    }
+  }
+
+  const allVersions = Array.from(
+    new Set([...releaseNotesMap.keys(), ...changelogMap.keys()])
+  )
+    .filter((version) => apiReleases.length === 0 || releaseByTag.has(version))
+    .sort(compareVersionsDesc);
+
+  if (allVersions.length > 0) {
+    const releases: NormalizedRelease[] = allVersions.map((version) => {
+      const gh = releaseByTag.get(version);
+      const apkAsset =
+        gh?.assets?.find((a) => a.name.toLowerCase().endsWith('.apk')) ??
+        gh?.assets?.[0];
+      const tagUrl = `https://github.com/${REPO}/releases/tag/${version}`;
+      const friendlyBody = releaseNotesMap.get(version);
+      const techBody = changelogMap.get(version);
 
       return {
-        releases,
-        isFallback: apiReleases.length === 0,
+        version,
+        name: gh?.name || `GachaPoint ${version}`,
+        body: friendlyBody || techBody || 'Описание изменений отсутствует.',
+        technicalBody:
+          friendlyBody && techBody && friendlyBody !== techBody
+            ? techBody
+            : undefined,
+        publishedAt: gh?.published_at || '',
+        formattedDate: formatRuDate(gh?.published_at || ''),
+        htmlUrl: gh?.html_url || tagUrl,
+        apkUrl: apkAsset?.browser_download_url || buildDirectApkUrl(version),
+        apkName: apkAsset?.name || buildApkName(version),
+        apkSizeBytes: apkAsset?.size || 0,
+        apkSizeFormatted: formatBytes(apkAsset?.size || 0),
+        hasDirectApk: Boolean(apkAsset?.browser_download_url),
       };
-    }
+    });
+
+    return {
+      releases,
+      isFallback: apiReleases.length === 0,
+    };
   }
 
   // Fallback if CHANGELOG.ru.md is unavailable but GitHub API responded
