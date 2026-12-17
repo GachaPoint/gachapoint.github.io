@@ -6,6 +6,7 @@ const kb = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    cardDescription: z.string().optional(),
     category: z.enum(['project', 'usage', 'mechanics']),
     order: z.number().default(10),
     readingTime: z.string().default('3 мин'),

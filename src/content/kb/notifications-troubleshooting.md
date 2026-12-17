@@ -1,8 +1,9 @@
 ---
-title: 'Почему не приходят уведомления о дейликах и подписках'
+title: 'Уведомления и работа в фоне'
 description: 'Как настроить фоновую работу на Xiaomi (HyperOS/MIUI), Samsung, OPPO, Realme и Vivo, чтобы напоминания приходили вовремя.'
+cardDescription: 'Настройка энергосбережения на Xiaomi, Samsung и других.'
 category: 'mechanics'
-order: 2
+order: 3
 readingTime: '4 мин'
 ---
 

@@ -190,6 +190,36 @@
   margin: 2rem 0;
 }
 
+.kb-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.kb-prose thead th {
+  text-align: left;
+  font-weight: 600;
+  color: #FFFFFF;
+  background-color: #202020;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.7rem 0.9rem;
+  white-space: nowrap;
+}
+
+.kb-prose tbody td {
+  color: #BCBCBC;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.65rem 0.9rem;
+  vertical-align: top;
+}
+
+.kb-prose tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
 /* Changelog Markdown */
 .changelog-prose h1,
 .changelog-prose h2,

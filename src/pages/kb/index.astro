@@ -13,9 +13,9 @@ const groupedCategories = KB_CATEGORIES.map((cat) => ({
 }));
 
 const quickChips = [
-  { label: 'Как начать без истории', href: '/kb/getting-started' },
+  { label: 'Импорт круток (UIGF / ссылка)', href: '/kb/import-and-export' },
   { label: 'Гаранты 50/50', href: '/kb/wishes-and-pity' },
-  { label: 'Не приходят уведомления', href: '/kb/notifications-troubleshooting' },
+  { label: 'Копилка и цели', href: '/kb/piggy-bank-and-goals' },
   { label: 'Перенос базы .db', href: '/kb/backup-and-migration' },
 ];
 ---
@@ -143,8 +143,8 @@ const quickChips = [
                       <div class="text-sm font-medium leading-snug text-white transition-colors group-hover:text-[#8AB0D8]">
                         {entry.data.title}
                       </div>
-                      <div class="line-clamp-1 text-xs text-zinc-400">
-                        {entry.data.readingTime} · {entry.data.description}
+                      <div class="line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                        {entry.data.readingTime} · {entry.data.cardDescription ?? entry.data.description}
                       </div>
                     </div>
 

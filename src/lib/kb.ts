@@ -10,20 +10,20 @@ export interface KbCategoryMeta {
 export const KB_CATEGORIES: KbCategoryMeta[] = [
   {
     key: 'project',
-    title: 'О проекте и установка',
-    description: 'Основы, безопасность и обновление приложения',
+    title: 'О проекте и старт',
+    description: 'База, установка и безопасность',
     order: 1,
   },
   {
     key: 'usage',
     title: 'Работа с приложением',
-    description: 'Быстрый старт, промокоды и бэкапы базы',
+    description: 'Импорт, копилка, коды и бэкапы',
     order: 2,
   },
   {
     key: 'mechanics',
-    title: 'Механики и FAQ',
-    description: 'Расчёт гарантов, уведомления и ответы на вопросы',
+    title: 'Механики и помощь',
+    description: 'Гаранты, статистика и ответы',
     order: 3,
   },
 ];

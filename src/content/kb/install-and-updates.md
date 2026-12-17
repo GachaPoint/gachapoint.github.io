@@ -1,6 +1,7 @@
 ---
-title: 'Установка и обновления: APK и RuStore'
+title: 'Установка и обновления'
 description: 'В чём разница между прямым APK с GitHub и RuStore, почему Android предупреждает о файле и как обновляться без потери данных.'
+cardDescription: 'GitHub Releases и RuStore, обновление без потери базы.'
 category: 'project'
 order: 2
 readingTime: '3 мин'
