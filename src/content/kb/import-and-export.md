@@ -9,6 +9,8 @@ readingTime: '7 мин'
 
 Начиная с версии **0.4.0**, в GachaPoint можно автоматически загрузить историю круток по временной ссылке из игры или перенести архив файлом из других трекеров. Функция работает для **Genshin Impact**, **Honkai: Star Rail** и **Zenless Zone Zero**.
 
+> **Для Zenless Zone Zero** используйте **GachaPoint 0.4.1 или новее** — в нём добавлена поддержка нового адреса `getGachaLogV3` и обработка параметра `begin_id`.
+
 > **Важно про Honkai Impact 3rd:** для HI3 по-прежнему доступен только ручной учёт. Игра не отдаёт временную ссылку на историю поставок и не входит в открытые стандарты UIGF/SRGF.
 
 ---
@@ -32,64 +34,240 @@ readingTime: '7 мин'
 В сети часто советуют команды вроде `irm ... | iex`, которые скачивают и запускают чужой код с удалённого сервера. Гораздо безопаснее выполнить полностью локальную команду, которая ничего не скачивает из интернета и безопасно читает заблокированный игрой файл кеша.
 
 1. Нажмите `Win + X` и откройте **Терминал** или **Windows PowerShell**.
-2. Вставьте и выполните команду ниже (она сама найдёт папку игры по логу, прочитает локальный кеш `data_2` внутри `webCaches`, выведет игру и время кеша, а самую свежую ссылку скопирует в буфер обмена):
+2. Выберите свою игру ниже, вставьте и выполните команду (она сама найдёт папку игры на любом диске по логам или реестру HoYoPlay, прочитает свежий кеш `data_2` и скопирует ссылку в буфер обмена):
+
+<details>
+<summary><b>Genshin Impact</b></summary>
 
 ```powershell
 $logs = @(
-  @{ Game = 'Genshin Impact'; Path = "$env:USERPROFILE\AppData\LocalLow\miHoYo\Genshin Impact\output_log.txt" },
-  @{ Game = 'Honkai: Star Rail'; Path = "$env:USERPROFILE\AppData\LocalLow\Cognosphere\Star Rail\Player.log" },
-  @{ Game = 'Zenless Zone Zero'; Path = "$env:USERPROFILE\AppData\LocalLow\HoYoverse\ZenlessZoneZero\Player.log" }
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\Genshin Impact\output_log.txt",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\Genshin Impact\output_log.txt.last",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\Genshin Impact\Player.log",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\原神\output_log.txt"
 )
+$dataNames = @('GenshinImpact_Data', 'YuanShen_Data')
+$hypKey = 'hk4e'
+$urlPattern = 'https://[^\x00-\x20\x7F-\xFF"''<>`\\]+getGachaLog[^\x00-\x20\x7F-\xFF"''<>`\\]*[?&]authkey=[^\x00-\x20\x7F-\xFF"''<>`\\]+'
 
-$candidates = foreach ($entry in $logs) {
-  if (Test-Path $entry.Path) {
-    $dirs = Get-Content $entry.Path -Encoding UTF8 -ErrorAction SilentlyContinue |
-      Select-String -Pattern '([A-Za-z]:[\\/][^\r\n"]*?(?:GenshinImpact_Data|StarRail_Data|ZenlessZoneZero_Data))' |
-      ForEach-Object { $_.Matches.Groups[1].Value } |
-      Select-Object -Unique
-
-    foreach ($dir in $dirs) {
-      $webCachesDir = Join-Path $dir 'webCaches'
-      if (Test-Path $webCachesDir) {
-        Get-ChildItem -Path $webCachesDir -Filter 'data_2' -Recurse -ErrorAction SilentlyContinue |
-          Where-Object { $_.FullName -match 'Cache_Data' } |
-          ForEach-Object {
-            [PSCustomObject]@{ Game = $entry.Game; File = $_ }
-          }
+$dirs = [System.Collections.Generic.List[string]]::new()
+$dataRegex = "([A-Za-z]:[\\/][^\r\n:""'<>|*?]*?(?:$($dataNames -join '|')))"
+foreach ($lp in $logs) {
+  if (Test-Path -LiteralPath $lp) {
+    $txt = Get-Content -LiteralPath $lp -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    if ($txt) {
+      [regex]::Matches($txt, $dataRegex) | ForEach-Object {
+        $d = $_.Groups[1].Value -replace '[\\/]+', '\'
+        if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+      }
+    }
+  }
+}
+foreach ($regRoot in @('HKCU:\Software\Cognosphere\HYP', 'HKCU:\Software\miHoYo\HYP')) {
+  Get-ChildItem -LiteralPath $regRoot -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.PSChildName -match $hypKey) {
+      $p = (Get-ItemProperty -LiteralPath $_.PSPath -Name GameInstallPath -ErrorAction SilentlyContinue).GameInstallPath
+      if ($p) {
+        foreach ($dn in $dataNames) {
+          $d = Join-Path $p $dn
+          if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+        }
       }
     }
   }
 }
 
-$latest = $candidates | Sort-Object { $_.File.LastWriteTime } -Descending | Select-Object -First 1
-
-if (-not $latest) {
-  Write-Host "Файл data_2 не найден. Откройте историю круток в игре и повторите." -ForegroundColor Yellow
-} else {
-  $stream = [System.IO.FileStream]::new(
-    $latest.File.FullName,
-    [System.IO.FileMode]::Open,
-    [System.IO.FileAccess]::Read,
-    ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete)
-  )
-  try {
-    $reader = [System.IO.StreamReader]::new($stream, [System.Text.Encoding]::GetEncoding('ISO-8859-1'))
-    $raw = $reader.ReadToEnd()
-  } finally {
-    if ($reader) { $reader.Dispose() }
-    $stream.Dispose()
-  }
-
-  $urlMatches = [regex]::Matches($raw, 'https://[^\x00-\x20\x7F"''<>]+getGachaLog[^\x00-\x20\x7F"''<>]*authkey=[^\x00-\x20\x7F"''<>]+')
-  if ($urlMatches.Count -gt 0) {
-    $urlMatches[$urlMatches.Count - 1].Value | Set-Clipboard
-    Write-Host "Игра: $($latest.Game) | Кеш: $($latest.File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))" -ForegroundColor Cyan
-    Write-Host "Ссылка скопирована в буфер обмена!" -ForegroundColor Green
-  } else {
-    Write-Host "Ссылка не найдена в кеше ($($latest.Game)). Пролистайте 1-2 страницы истории в игре." -ForegroundColor Yellow
+$files = foreach ($d in $dirs) {
+  $wc = Join-Path $d 'webCaches'
+  if (Test-Path -LiteralPath $wc) {
+    Get-ChildItem -LiteralPath $wc -Filter 'data_2' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Cache_Data' }
   }
 }
+
+$found = $false
+foreach ($f in ($files | Sort-Object LastWriteTime -Descending)) {
+  $fs = $null; $sr = $null
+  try {
+    $fs = [System.IO.FileStream]::new($f.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
+    $sr = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::GetEncoding('ISO-8859-1'))
+    $raw = $sr.ReadToEnd()
+  } catch { continue } finally {
+    if ($sr) { $sr.Dispose() }
+    if ($fs) { $fs.Dispose() }
+  }
+  $ms = [regex]::Matches($raw, $urlPattern)
+  if ($ms.Count -gt 0) {
+    $best = $ms | ForEach-Object -Begin { $i = 0 } -Process {
+      $u = $_.Value
+      $ts = if ($u -match '[?&]timestamp=(\d+)') { [long]$Matches[1] } else { 0L }
+      [PSCustomObject]@{ Url = $u; Ts = $ts; Idx = $i++ }
+    } | Sort-Object Ts, Idx -Descending | Select-Object -First 1
+    $best.Url | Set-Clipboard
+    Write-Host "Кеш: $($f.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $($f.DirectoryName)" -ForegroundColor Cyan
+    Write-Host "Ссылка Genshin Impact скопирована в буфер обмена!" -ForegroundColor Green
+    $found = $true
+    break
+  }
+}
+if (-not $found) { Write-Host "Ссылка не найдена. Откройте историю молитв в игре, пролистайте 1-2 страницы и повторите." -ForegroundColor Yellow }
 ```
+
+</details>
+
+<details>
+<summary><b>Honkai: Star Rail</b></summary>
+
+```powershell
+$logs = @(
+  "$env:USERPROFILE\AppData\LocalLow\Cognosphere\Star Rail\Player.log",
+  "$env:USERPROFILE\AppData\LocalLow\Cognosphere\Star Rail\Player-prev.log",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\崩坏：星穹铁道\Player.log"
+)
+$dataNames = @('StarRail_Data')
+$hypKey = 'hkrpg'
+$urlPattern = 'https://[^\x00-\x20\x7F-\xFF"''<>`\\]+get(?:Ld)?GachaLog[^\x00-\x20\x7F-\xFF"''<>`\\]*[?&]authkey=[^\x00-\x20\x7F-\xFF"''<>`\\]+'
+
+$dirs = [System.Collections.Generic.List[string]]::new()
+$dataRegex = "([A-Za-z]:[\\/][^\r\n:""'<>|*?]*?(?:$($dataNames -join '|')))"
+foreach ($lp in $logs) {
+  if (Test-Path -LiteralPath $lp) {
+    $txt = Get-Content -LiteralPath $lp -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    if ($txt) {
+      [regex]::Matches($txt, $dataRegex) | ForEach-Object {
+        $d = $_.Groups[1].Value -replace '[\\/]+', '\'
+        if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+      }
+    }
+  }
+}
+foreach ($regRoot in @('HKCU:\Software\Cognosphere\HYP', 'HKCU:\Software\miHoYo\HYP')) {
+  Get-ChildItem -LiteralPath $regRoot -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.PSChildName -match $hypKey) {
+      $p = (Get-ItemProperty -LiteralPath $_.PSPath -Name GameInstallPath -ErrorAction SilentlyContinue).GameInstallPath
+      if ($p) {
+        foreach ($dn in $dataNames) {
+          $d = Join-Path $p $dn
+          if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+        }
+      }
+    }
+  }
+}
+
+$files = foreach ($d in $dirs) {
+  $wc = Join-Path $d 'webCaches'
+  if (Test-Path -LiteralPath $wc) {
+    Get-ChildItem -LiteralPath $wc -Filter 'data_2' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Cache_Data' }
+  }
+}
+
+$found = $false
+foreach ($f in ($files | Sort-Object LastWriteTime -Descending)) {
+  $fs = $null; $sr = $null
+  try {
+    $fs = [System.IO.FileStream]::new($f.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
+    $sr = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::GetEncoding('ISO-8859-1'))
+    $raw = $sr.ReadToEnd()
+  } catch { continue } finally {
+    if ($sr) { $sr.Dispose() }
+    if ($fs) { $fs.Dispose() }
+  }
+  $ms = [regex]::Matches($raw, $urlPattern)
+  if ($ms.Count -gt 0) {
+    $best = $ms | ForEach-Object -Begin { $i = 0 } -Process {
+      $u = $_.Value
+      $ts = if ($u -match '[?&]timestamp=(\d+)') { [long]$Matches[1] } else { 0L }
+      [PSCustomObject]@{ Url = $u; Ts = $ts; Idx = $i++ }
+    } | Sort-Object Ts, Idx -Descending | Select-Object -First 1
+    $best.Url | Set-Clipboard
+    Write-Host "Кеш: $($f.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $($f.DirectoryName)" -ForegroundColor Cyan
+    Write-Host "Ссылка Honkai: Star Rail скопирована в буфер обмена!" -ForegroundColor Green
+    $found = $true
+    break
+  }
+}
+if (-not $found) { Write-Host "Ссылка не найдена. Откройте историю прыжков в игре, пролистайте 1-2 страницы и повторите." -ForegroundColor Yellow }
+```
+
+</details>
+
+<details>
+<summary><b>Zenless Zone Zero</b></summary>
+
+```powershell
+$logs = @(
+  "$env:USERPROFILE\AppData\LocalLow\HoYoverse\ZenlessZoneZero\Player.log",
+  "$env:USERPROFILE\AppData\LocalLow\HoYoverse\ZenlessZoneZero\Player-prev.log",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\ZenlessZoneZero\Player.log",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\绝区零\Player.log"
+)
+$dataNames = @('ZenlessZoneZero_Data')
+$hypKey = 'nap'
+$urlPattern = 'https://[^\x00-\x20\x7F-\xFF"''<>`\\]+getGachaLog(?:V3)?[^\x00-\x20\x7F-\xFF"''<>`\\]*[?&]authkey=[^\x00-\x20\x7F-\xFF"''<>`\\]+'
+
+$dirs = [System.Collections.Generic.List[string]]::new()
+$dataRegex = "([A-Za-z]:[\\/][^\r\n:""'<>|*?]*?(?:$($dataNames -join '|')))"
+foreach ($lp in $logs) {
+  if (Test-Path -LiteralPath $lp) {
+    $txt = Get-Content -LiteralPath $lp -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    if ($txt) {
+      [regex]::Matches($txt, $dataRegex) | ForEach-Object {
+        $d = $_.Groups[1].Value -replace '[\\/]+', '\'
+        if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+      }
+    }
+  }
+}
+foreach ($regRoot in @('HKCU:\Software\Cognosphere\HYP', 'HKCU:\Software\miHoYo\HYP')) {
+  Get-ChildItem -LiteralPath $regRoot -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.PSChildName -match $hypKey) {
+      $p = (Get-ItemProperty -LiteralPath $_.PSPath -Name GameInstallPath -ErrorAction SilentlyContinue).GameInstallPath
+      if ($p) {
+        foreach ($dn in $dataNames) {
+          $d = Join-Path $p $dn
+          if ((Test-Path -LiteralPath $d) -and ($dirs -notcontains $d)) { $dirs.Add($d) }
+        }
+      }
+    }
+  }
+}
+
+$files = foreach ($d in $dirs) {
+  $wc = Join-Path $d 'webCaches'
+  if (Test-Path -LiteralPath $wc) {
+    Get-ChildItem -LiteralPath $wc -Filter 'data_2' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Cache_Data' }
+  }
+}
+
+$found = $false
+foreach ($f in ($files | Sort-Object LastWriteTime -Descending)) {
+  $fs = $null; $sr = $null
+  try {
+    $fs = [System.IO.FileStream]::new($f.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
+    $sr = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::GetEncoding('ISO-8859-1'))
+    $raw = $sr.ReadToEnd()
+  } catch { continue } finally {
+    if ($sr) { $sr.Dispose() }
+    if ($fs) { $fs.Dispose() }
+  }
+  $ms = [regex]::Matches($raw, $urlPattern)
+  if ($ms.Count -gt 0) {
+    $best = $ms | ForEach-Object -Begin { $i = 0 } -Process {
+      $u = $_.Value
+      $ts = if ($u -match '[?&]timestamp=(\d+)') { [long]$Matches[1] } else { 0L }
+      [PSCustomObject]@{ Url = $u; Ts = $ts; Idx = $i++ }
+    } | Sort-Object Ts, Idx -Descending | Select-Object -First 1
+    $best.Url | Set-Clipboard
+    Write-Host "Кеш: $($f.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $($f.DirectoryName)" -ForegroundColor Cyan
+    Write-Host "Ссылка Zenless Zone Zero скопирована в буфер обмена!" -ForegroundColor Green
+    $found = $true
+    break
+  }
+}
+if (-not $found) { Write-Host "Ссылка не найдена. Откройте историю сигналов в игре, пролистайте 1-2 страницы и повторите." -ForegroundColor Yellow }
+```
+
+</details>
 
 3. Перешлите скопированную ссылку себе на телефон (например, в «Избранное» в Telegram) и вставьте её в GachaPoint: **Журнал → Иконка импорта/экспорта → По ссылке из игры**.
 
@@ -100,7 +278,7 @@ if (-not $latest) {
 1. Откройте папку с игрой (`GenshinImpact_Data`, `StarRail_Data` или `ZenlessZoneZero_Data`).
 2. Перейдите в `webCaches` → папка с наибольшим номером версии → `Cache` → `Cache_Data`.
 3. Откройте файл `data_2` в **Notepad++** или **VS Code** (обычный «Блокнот» часто ломает бинарный файл или зависает на большом кеше; если файл занят игрой, предварительно закройте игру или скопируйте `data_2` на рабочий стол).
-4. Нажмите `Ctrl + F` и найдите `getGachaLog`. Перейдите к **самому последнему вхождению** с параметром `authkey=` (обычно у него наибольшее значение `timestamp=`).
+4. Нажмите `Ctrl + F` и найдите `getGachaLog` (в ZZZ — `getGachaLogV3`, в HSR для коллаб-баннеров может встречаться `getLdGachaLog`). Перейдите к **самому последнему вхождению** с параметром `authkey=` (обычно у него наибольшее значение `timestamp=`).
 5. Скопируйте ссылку целиком — начиная с `https://` и до первого пробела или нечитаемого спецсимвола.
 
 > **Учитывайте особенность кеша:** блоки внутри `data_2` могут переиспользоваться браузером игры. Если ссылка выглядит обрезанной или старой, пролистайте в игре ещё 1–2 страницы истории и проверьте все вхождения `getGachaLog` ближе к концу файла.
@@ -128,6 +306,8 @@ if (-not $latest) {
 - **Импорт из Paimon.moe и других трекеров:** поддерживается **UIGF v2.2–v3.0** (Genshin Impact) и **UIGF v4.0** (Genshin Impact, Honkai: Star Rail, Zenless Zone Zero).
 - **Импорт из Star Rail Station:** поддерживается стандарт **SRGF v1.0** для Honkai: Star Rail (а также UIGF v4.0).
 - **Экспорт из GachaPoint:** откройте **Журнал → Иконка импорта/экспорта → Из файла → Экспортировать JSON**. Приложение выгрузит историю выбранной игры в открытый JSON-формат: `UIGF v3.0` для Genshin Impact, `SRGF v1.0` для Honkai: Star Rail и `UIGF v4.0` для Zenless Zone Zero.
+
+> **Важно про Paimon.moe:** внутренний бэкап сайта (`paimon-moe-local-data.json`) **не поддерживается** — его структура отличается от стандартов. Для переноса нужен файл именно в формате **UIGF v2.2–v3.0** или **UIGF v4.0**.
 
 ---
 
